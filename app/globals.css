@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/* UI chrome tokens. The board background is the user's own choice and is not
+   affected by the light/dark chrome setting. */
+:root {
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --muted: #8a8a8a;
+  --chrome: #e0e0e0;
+  --chrome-hover: #d1d1d1;
+  --chrome-fg: #5c5c5c;
+  --surface: #ffffff;
+  --line: #ececec;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e0e0e;
+  --fg: #f2f2f2;
+  --muted: #7a7a7a;
+  --chrome: #2a2a2a;
+  --chrome-hover: #363636;
+  --chrome-fg: #bdbdbd;
+  --surface: #171717;
+  --line: #262626;
+}
+
+/* Frosted-glass chrome. Light glass keeps the reference's soft grey on a white board. */
+:root {
+  --glass-bg: rgba(228, 228, 228, 0.72);
+  --glass-strong: rgba(246, 246, 246, 0.86);
+  --glass-blur: 14px;
+  --glass-blur-strong: 22px;
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* UI over a dark board: flip the chrome tokens so text and glass stay legible. */
+[data-tone="dark"] {
+  --bg: #0e0e0e;
+  --fg: #f2f2f2;
+  --muted: #9a9a9a;
+  --chrome: rgba(255, 255, 255, 0.2);
+  --chrome-hover: rgba(255, 255, 255, 0.28);
+  --chrome-fg: #d0d0d0;
+  --surface: #2c2c2c;
+  --line: rgba(255, 255, 255, 0.12);
+  --glass-bg: rgba(50, 50, 50, 0.66);
+  --glass-strong: rgba(34, 34, 34, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+/*
+ * The frosted layer lives on ::before, not on the element itself. An element with
+ * backdrop-filter becomes a "backdrop root", so anything nested in it (popovers inside
+ * the bar/toolbar) could only blur the panel, never the board. Keeping the filter on a
+ * pseudo-element lets every panel blur the canvas behind it.
+ * Glass elements must be positioned (relative/absolute/fixed) — the classes don't set
+ * `position` so they don't fight Tailwind's utilities.
+ */
+.glass,
+.glass-strong {
+  isolation: isolate;
+  /* Transparent border keeps the box size; ::before draws the visible edge so it fades with the panel. */
+  border: 1px solid transparent;
+  color: var(--fg);
+}
+.glass::before,
+.glass-strong::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border),
+    inset 0 2px 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+/* The backdrop-filter itself is injected raw from app/layout.tsx (see GLASS_FILTERS there). */
+.glass::before {
+  background: var(--glass-bg);
+}
+.glass-strong::before {
+  background: var(--glass-strong);
+}
+
+/*
+ * Glass panels fade via --glass-o, never via their own `opacity`: opacity < 1 makes the
+ * panel a backdrop root, so its ::before blur has nothing behind it to sample and the
+ * panel shows unblurred until the fade fully settles at 1. Fading the blur layer and
+ * the content separately keeps the blur live for the whole animation.
+ */
+.glass::before,
+.glass-strong::before {
+  opacity: var(--glass-o, 1);
+}
+@layer base {
+  /* Nested glass panels are excluded: they fade by their own --glass-o. */
+  :where(.glass, .glass-strong) > :where(:not(.glass, .glass-strong)) {
+    opacity: var(--glass-o, 1);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-chrome: var(--chrome);
+  --color-chrome-hover: var(--chrome-hover);
+  --color-chrome-fg: var(--chrome-fg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --font-display: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* Thin, quiet range input used in popovers. */
+.mb-range {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.mb-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--chrome);
+}
+.mb-range::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--chrome);
+}
+.mb-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.mb-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+@keyframes mb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translate3d(var(--fx, 0px), var(--fy, -6px), 0) rotate(calc(var(--r, 0deg) + var(--fr, 0.6deg)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
