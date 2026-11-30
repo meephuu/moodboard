@@ -3,8 +3,10 @@ import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Mood Board",
+  title: "moodboard",
   description: "Collect what moves you. Images, type, color and drawings on as many boards as you like.",
+  applicationName: "moodboard",
+  appleWebApp: { title: "moodboard", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

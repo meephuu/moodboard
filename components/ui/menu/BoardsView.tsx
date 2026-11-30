@@ -1,5 +1,6 @@
 "use client";
 
+import { leaveBoard } from "@/lib/pageTransition";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useEditor } from "@/stores/editorStore";
@@ -56,6 +57,7 @@ export function BoardsView({ onNavigate }: { onNavigate: () => void }) {
     if (id === currentId) return onNavigate();
     await flushAutosave();
     onNavigate();
+    await leaveBoard();
     router.push(`/board/${id}`);
   };
 
@@ -96,6 +98,7 @@ export function BoardsView({ onNavigate }: { onNavigate: () => void }) {
     if (id === currentId) {
       const rest = (boards ?? []).filter((b) => b.id !== id);
       onNavigate();
+      await leaveBoard();
       router.push(rest.length ? `/board/${rest[0].id}` : "/");
       return;
     }

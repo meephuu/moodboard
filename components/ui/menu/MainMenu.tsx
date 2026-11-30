@@ -105,7 +105,7 @@ export function MainMenu({ onClose }: { onClose: () => void }) {
       {view === "about" && (
         <div className="flex flex-col gap-3 px-1 pb-1">
           <div>
-            <p className="font-display text-[40px] leading-[0.9]">Mood Board</p>
+            <p className="font-[family-name:var(--font-quicksand)] text-[36px] font-bold leading-[0.9] tracking-[-0.03em]">moodboard</p>
             <p className="mt-1 text-[13px]">by meephuu</p>
           </div>
           <p className="text-[12px] leading-relaxed text-muted">

@@ -1,4 +1,4 @@
-# Mood Board: to do
+# moodboard: to do
 
 ## Step 8: remaining extras
 
@@ -15,8 +15,8 @@
 
 ## Design
 
-- [ ] **Change the site logo and title** (favicon `app/icon.svg`, page title and metadata in `app/layout.tsx`).
-- [ ] **Redesign the landing page** (`components/landing/`).
+- [x] **Change the site logo and title** (favicon `app/icon.svg`, page title and metadata in `app/layout.tsx`).
+- [x] **Redesign the landing page** (`components/landing/`).
 
 ## Not yet verified
 

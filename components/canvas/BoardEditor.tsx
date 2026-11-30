@@ -119,16 +119,25 @@ export default function BoardEditor() {
   const boardTone = useEditor((s) => (isDark(s.board!.background.color) ? "dark" : "light"));
   const themePref = useSettings((s) => s.theme);
   const boardName = useEditor((s) => s.board!.name);
+  const boardId = useEditor((s) => s.board!.id);
+  const leaving = useUI((s) => s.leaving);
   useEffect(() => {
-    document.title = `${boardName} — Mood Board`;
+    document.title = `${boardName} - moodboard`;
   }, [boardName]);
   const tone = themePref === "auto" ? boardTone : themePref;
 
   return (
-    <main data-tone={tone} className="fixed inset-0 overflow-hidden select-none">
+    <main data-tone={tone} className="board-fade-in fixed inset-0 overflow-hidden select-none">
       <Backdrop />
-      <EmptyHint />
-      <BoardCanvas />
+      {/*
+        Keyed by board: a new board's content settles in, and it fades out before leaving.
+        CSS animations, not Motion: Next keeps visited routes mounted but hidden, and a CSS
+        animation restarts reliably when the page is shown again.
+      */}
+      <div key={boardId} className="board-content absolute inset-0" data-leaving={leaving}>
+        <EmptyHint />
+        <BoardCanvas />
+      </div>
       <TextEditorOverlay />
       <FloatingToolbar />
       <PlusBar />
