@@ -137,7 +137,7 @@ export async function importBackup(file: File): Promise<number> {
     throw new Error("That file isn't valid JSON");
   }
   if (data?.app !== "mood-board" || !Array.isArray(data.boards) || typeof data.assets !== "object") {
-    throw new Error("That isn't a Mood Board backup");
+    throw new Error("That isn't a moodboard backup");
   }
   const repo = getRepository();
   for (const [id, url] of Object.entries(data.assets)) {

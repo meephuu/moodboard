@@ -27,10 +27,11 @@ export function BoardScreen({ id }: { id: string }) {
         const vp = { width: window.innerWidth, height: window.innerHeight };
         useUI.getState().setViewport(vp);
         useUI.getState().setBarOpen(false);
+        useUI.getState().setLeaving(false);
         const b = boundsOf(board.elements);
         useEditor.getState().load(board);
         useEditor.getState().setCamera(b ? fitCamera(b, vp, 96, 1) : { x: vp.width / 2, y: vp.height / 2, scale: 1 });
-        document.title = `${board.name} — Mood Board`;
+        document.title = `${board.name} - moodboard`;
         setStatus("ready");
       })
       .catch(() => alive && setStatus("missing"));

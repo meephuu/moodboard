@@ -21,6 +21,9 @@ interface UIState {
   penSeen: boolean;
   /** Alignment guides shown while snapping (world coords). */
   guides: { x: number[]; y: number[] } | null;
+  /** True while the open board fades out before navigating to another page. */
+  leaving: boolean;
+  setLeaving(v: boolean): void;
   setGuides(g: { x: number[]; y: number[] } | null): void;
 
   setDrawMode(v: boolean): void;
@@ -50,6 +53,8 @@ export const useUI = create<UIState>()((set) => ({
   drawSizes: { pen: 5, marker: 22, eraser: 28 },
   penSeen: false,
   guides: null,
+  leaving: false,
+  setLeaving: (leaving) => set({ leaving }),
   setGuides: (guides) => set({ guides }),
 
   setDrawMode: (drawMode) => set(drawMode ? { drawMode, barOpen: false, barPanel: null } : { drawMode }),

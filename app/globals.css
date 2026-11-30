@@ -168,14 +168,56 @@ body {
   background: var(--fg);
 }
 
-@keyframes mb-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+/* Landing page: a type specimen sheet with the board's glass panels. */
+.landing {
+  --paper: #f5f3ee;
+  --ink: #15151a;
+  --ink-2: #5d5b56;
+  --rule: rgba(21, 21, 26, 0.14);
+  --wash: rgba(21, 21, 26, 0.035);
+  --accent: #e2445c;
+  /* The board's glass, tuned for the cream sheet. */
+  --glass-bg: rgba(226, 225, 221, 0.62);
+  --glass-hover: rgba(216, 215, 210, 0.72);
+  --glass-pressed: rgba(206, 205, 200, 0.78);
+  --gutter: clamp(16px, 2.8vw, 40px);
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+.landing ::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+.landing :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Page transitions: the board fades in on arrival, and its content settles in and fades out when switching boards. */
+@keyframes mb-fade-in {
+  from {
+    opacity: 0;
   }
-  50% {
-    transform: translate3d(var(--fx, 0px), var(--fy, -6px), 0) rotate(calc(var(--r, 0deg) + var(--fr, 0.6deg)));
+}
+@keyframes mb-settle-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
   }
+}
+.board-fade-in {
+  /* "backwards" so the animation never holds a value once it ends. */
+  animation: mb-fade-in 0.35s ease-out backwards;
+}
+.board-content {
+  animation: mb-settle-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.board-content[data-leaving="true"] {
+  opacity: 0;
+  transform: scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {
